@@ -12,8 +12,8 @@ static int tree_parse_node(char *buf, Tree **tree, int *parsed);
 static int tree_parse_data(char *buf, Tree **tree, int *parsed);
 static int str_to_tree_data(Tree **tree, const char str[], int str_len);
 static enum operations get_operation_num(const char *str, int str_len);
-static int get_var_num(const char *str, int str_len);
-static int hash(const char *str, int str_len);
+static size_t get_var_num(const char *str, int str_len);
+static size_t hash(const char *str, int str_len);
 static bool is_all_digits(const char *str, int str_len);
 static bool is_operation(const char *str, int str_len);
 
@@ -107,6 +107,7 @@ int str_to_tree_data(Tree **tree, const char str[], int str_len) {
     }
     else {
         TYPE(*tree) = variable;
+        strcpy(DATA(*tree).name, str);
         DATA(*tree).var_code = get_var_num(str, str_len); //TODO: to parsing context
     }
 
@@ -152,18 +153,18 @@ enum operations get_operation_num(const char *str, int str_len) {
 }
 
 
-int get_var_num(const char *str, int str_len) {
+size_t get_var_num(const char *str, int str_len) {
     assert(str != NULL);
 
     return hash(str, str_len);
 }
 
-int hash(const char *str, int str_len) {
+size_t hash(const char *str, int str_len) {
     assert(str != NULL);
 
-    int sum = 0;
+    size_t sum = 0;
     for (int i = 0; i < str_len; ++i) {
-        sum += str[i];
+        sum += (size_t) str[i];
     }
     return sum;
 }

@@ -40,7 +40,7 @@ Tree *new_node(tree_elem_type_t type, tree_elem_t val, Tree *left, Tree *right) 
     tree_make_node(&node);
 
     node->type = type;
-    node->val = val;
+    data_type_copy(&node->val, &val);
     node->left = left;
     node->right = right;
 

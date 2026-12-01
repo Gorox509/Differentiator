@@ -16,7 +16,7 @@ CFLAGS=-ggdb3 -std=c++17 -Wall -Wextra -Weffc++ -Waggressive-loop-optimizations 
 DEFINES=
 
 
-all: make_tree.o tree.o run_tree.o tree_to_graphviz.o read_tree.o diff.o tree_to_latex.o reduce.o
+tree: make_tree.o tree.o run_tree.o tree_to_graphviz.o read_tree.o diff.o tree_to_latex.o reduce.o
 	@$(CC) $(CFLAGS) $(DEFINES) make_tree.o tree.o run_tree.o tree_to_graphviz.o read_tree.o diff.o tree_to_latex.o reduce.o -o tree.out
 	@rm -f make_tree.o tree.o run_tree.o tree_to_graphviz.o read_tree.o diff.o tree_to_latex.o reduce.o
 
@@ -43,3 +43,12 @@ tree_to_latex.o:
 
 reduce.o:
 	@$(CC) $(CFLAGS) $(DEFINES) -c reduce.cpp -o reduce.o
+
+
+
+parser: parser.o
+	@$(CC) $(CFLAGS) $(DEFINES) parser.o -o parser.out
+	@rm -f parser.o
+
+parser.o:
+	@$(CC) $(CFLAGS) $(DEFINES) -c parser.cpp -o parser.o

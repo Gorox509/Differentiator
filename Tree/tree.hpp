@@ -6,6 +6,8 @@
 
 #define MAX_STR_LEN 256
 
+#define E_CONST 2.718281828
+
 enum tree_elem_type_t {
     operation,
     variable,
@@ -25,7 +27,12 @@ enum operations : int {
 
 union tree_elem_t {
     double const_val;
-    int var_code;
+
+    struct {
+        char *name;
+        size_t var_code;
+    };
+
     enum operations op_code;
 };
 

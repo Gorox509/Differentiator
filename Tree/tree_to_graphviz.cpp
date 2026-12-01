@@ -111,7 +111,7 @@ int graphviz_print_node(FILE *fp, Tree *node, int level) {
     const char *op_or_var = NULL;
     char s[MAX_STR_LEN] = "";
     if (TYPE(node) == operation) op_or_var = operation_to_str(node);
-    if (TYPE(node) == variable) op_or_var = "x";
+    if (TYPE(node) == variable) op_or_var = DATA(node).name;
     if (TYPE(node) == constant) sprintf(s, "%lg", DATA(node).const_val);
     if (op_or_var == NULL) op_or_var = "";
     //TODO: rank

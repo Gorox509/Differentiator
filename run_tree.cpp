@@ -1,4 +1,5 @@
 #include "Tree/tree.hpp"
+#include <cstdio>
 #include <string.h>
 #include <assert.h>
 
@@ -39,12 +40,12 @@ int do_program(int argc, char *argv[]) {
     fprintf(stdout, "What x is: ");
     scanf("%lg", &x);
 
-    fprintf(stdout, "Second derivative at x=%lg: %lg\n", x, evaluate(double_diff_tree, (tree_elem_t){.const_val = x}, &has_var).const_val);
+    fprintf(stdout, "Second derivative at x=%lg: %lg\n", x, evaluate(diff_tree, (tree_elem_t){.const_val = x}, &has_var).const_val);
 
-    tree_write(argv[2], double_diff_tree);
+    tree_write(argv[2], diff_tree);
 
-    tree_to_graphviz(double_diff_tree);
-    tree_to_latex(double_diff_tree);
+    tree_to_graphviz(diff_tree);
+    tree_to_latex(diff_tree);
 
     tree_free(tree);
     tree_free(diff_tree);
@@ -55,7 +56,8 @@ int do_program(int argc, char *argv[]) {
 
 
 int data_type_free(tree_elem_t data) {
-    //free(data);
+    fprintf(stderr, "Free: %p\n", data.name);
+    free(data.name);
     return TREE_OK;
 }
 
@@ -67,16 +69,17 @@ int data_type_cmp(tree_elem_t val1, tree_elem_t val2) {
 }
 
 tree_elem_t data_type_alloc() {
-    //return (char *) malloc(sizeof(char) * MAX_STR_LEN);
-    return {0};
+    tree_elem_t data = (tree_elem_t){.name = (char *) calloc(MAX_STR_LEN, sizeof(char)), .var_code = 0};
+    fprintf(stderr, "Alloc: %p\n", data.name);
+    return data;
+    //return {0};
 }
 
 int data_type_copy(tree_elem_t *dest, const tree_elem_t *src) {
     assert(dest != NULL);
     assert(src != NULL);
 
-    //memcpy(*dest, *src, sizeof(char) * MAX_STR_LEN);
-
-    *dest = *src;
+    memcpy(dest, src, sizeof(tree_elem_t));
+    fprintf(stderr, "Copy: %p from %p\n", dest, src);
     return 0;
 }

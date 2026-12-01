@@ -23,7 +23,7 @@ Tree *diff(Tree *node) {
                 case minus: return _SUB(_DL, _DR);
                 case mult:  return _ADD(_MULT(_DL, _CR), _MULT(_CL, _DR));
                 case divide:return _DIV(_SUB(_MULT(_DL, _CR), _MULT(_DR, _CL)), _MULT(_CR, _CR));
-                case power: return _MULT(_C, _ADD(_MULT(_DIV(_CR, _CL), _DL), _MULT(_DR, _LOG(_CL, _NUM(E_CONST)))));
+                case power: return _MULT(_C, _ADD(_MULT(_DIV(_CR, _CL), _DL), _MULT(_DR, _LOG(_NUM(E_CONST), _CL))));
                 case log_op:return _DIV(_SUB(_DIV(_MULT(_DL, _LOG(_CR, _NUM(E_CONST))), _CL), _DIV(_MULT(_LOG(_CL, _NUM(E_CONST)), _DR), _CR)), _MULT(_CR, _CR)); //TODO: broken
 
                 case unknown: default:  return NULL;
@@ -45,7 +45,8 @@ tree_elem_t evaluate(Tree *tree, tree_elem_t var, bool *has_var) {
 
         case variable:
             *has_var = true;
-            return var; //TODO: only for x now
+            if (DATA(tree).var_code == VAR_TO_DIFF_BY) return var;
+            return {.const_val = 0}; //TODO: only for x now
 
         case operation: {
             bool l_has_var = false, r_has_var = false;
@@ -73,13 +74,11 @@ Tree *copy(Tree *node) {
     }
 
     new_node->type = node->type;
-    new_node->val = node->val;
+    data_type_copy(&new_node->val, &node->val);
 
-    if (node->left != NULL) new_node->left = copy(node->left);
-    else new_node->left = NULL;
+    new_node->left = copy(node->left);
 
-    if (node->right != NULL) new_node->right = copy(node->right);
-    else new_node->right = NULL;
+    new_node->right = copy(node->right);
 
     return new_node;
 }

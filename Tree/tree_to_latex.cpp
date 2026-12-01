@@ -12,6 +12,9 @@ static int print_operation_in_preposition(FILE *fp, Tree *tree, const char *op_s
 static int make_latex_file(const char *filename);
 static FILE *open_latex_file(const char *filename);
 
+static bool needs_l_parentheses(Tree *tree);
+static bool needs_r_parentheses(Tree *tree);
+
 
 
 int tree_to_latex(Tree *tree) {
@@ -45,7 +48,7 @@ int tree_latex_print(FILE *fp, Tree *tree) {
             break;
 
         case variable:
-            fprintf(fp, "%c", DATA(tree).var_code);
+            fprintf(fp, "%s", DATA(tree).name);
             break;
 
         case operation:
@@ -66,7 +69,7 @@ int tree_latex_print(FILE *fp, Tree *tree) {
                     print_operation_in_interposition(fp, tree, "^");
                     break;
                 case log_op:
-                    print_operation_in_preposition(fp, tree, "\\log"); // TODO: idk
+                    print_operation_in_preposition(fp, tree, "\\log_"); // TODO: idk
                     break;
 
                 case unknown: default: break;
@@ -83,14 +86,23 @@ int print_operation_in_interposition(FILE *fp, Tree *tree, const char *op_str) {
     assert(fp != NULL);
     assert(tree != NULL);
 
+    bool l_parentheses = needs_l_parentheses(tree);
+    bool r_parentheses = needs_r_parentheses(tree);
+
     fputc('{', fp);
-    fprintf(fp, "{\\left(");
+    fputc('{', fp);
+    if (l_parentheses) fprintf(fp, "\\left(");
     TREE_EXIT_ERR(tree_latex_print(fp, LEFT(tree)));
-    fprintf(fp, "\\right)}");
+    if (l_parentheses) fprintf(fp, "\\right)");
+    fputc('}', fp);
+
     fprintf(fp, "%s", op_str);
-    fprintf(fp, "{\\left(");
+
+    fputc('{', fp);
+    if (r_parentheses) fprintf(fp, "\\left(");
     TREE_EXIT_ERR(tree_latex_print(fp, RIGHT(tree)));
-    fprintf(fp, "\\right)}");
+    if (r_parentheses) fprintf(fp, "\\right)");
+    fputc('}', fp);
     fputc('}', fp);
 
     return TREE_OK;
@@ -101,14 +113,21 @@ int print_operation_in_preposition(FILE *fp, Tree *tree, const char *op_str) {
     assert(fp != NULL);
     assert(tree != NULL);
 
+    bool l_parentheses = needs_l_parentheses(tree);
+    bool r_parentheses = needs_r_parentheses(tree);
+
     fputc('{', fp);
     fprintf(fp, "%s", op_str);
-    fprintf(fp, "{\\left(");
+    fputc('{', fp);
+    if (l_parentheses) fprintf(fp, "\\left(");
     TREE_EXIT_ERR(tree_latex_print(fp, LEFT(tree)));
-    fprintf(fp, "\\right)}");
-    fprintf(fp, "{\\left(");
+    if (l_parentheses) fprintf(fp, "\\right)");
+    fputc('}', fp);
+    fputc('{', fp);
+    if (r_parentheses) fprintf(fp, "\\left(");
     TREE_EXIT_ERR(tree_latex_print(fp, RIGHT(tree)));
-    fprintf(fp, "\\right)}");
+    if (r_parentheses) fprintf(fp, "\\right)");
+    fputc('}', fp);
     fputc('}', fp);
 
     return TREE_OK;
@@ -138,4 +157,30 @@ FILE *open_latex_file(const char *filename) {
     }
 
     return fp;
+}
+
+
+bool needs_l_parentheses(Tree *tree) {
+    assert(tree != NULL);
+    assert(TYPE(tree) == operation);
+
+    if (DATA(tree).op_code == plus ||
+        DATA(tree).op_code == minus ||
+        DATA(tree).op_code == mult ||
+        DATA(tree).op_code == power) return true;
+
+    return false;
+}
+
+
+bool needs_r_parentheses(Tree *tree) {
+    assert(tree != NULL);
+    assert(TYPE(tree) == operation);
+
+    if (DATA(tree).op_code == plus ||
+        DATA(tree).op_code == minus ||
+        DATA(tree).op_code == mult ||
+        DATA(tree).op_code == log_op) return true;
+
+    return false;
 }
