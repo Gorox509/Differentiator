@@ -8,7 +8,7 @@ static int get_T(const char *s, const char **p);
 static int get_P(const char *s, const char **p);
 static int get_N(const char *s, const char **p);
 
-static void syntax_error(const char *s, const char **p);
+static void syntax_error(const char *s, const char **p, const char *message);
 
 
 int main(int argc, char *argv[]) {
@@ -27,7 +27,7 @@ int get_G(const char *s) {
 
     int val = get_E(s, &p);
 
-    if (*p != '$') syntax_error(s, &p);
+    if (*p != '$') syntax_error(s, &p, "No exit symbol");
 
     return val;
 }
@@ -76,7 +76,7 @@ int get_P(const char *s, const char **p) {
     if (**p == '(') {
         ++(*p);
         int val = get_E(s, p);
-        if (**p != ')') syntax_error(s, p);
+        if (**p != ')') syntax_error(s, p, "No closing bracket");
         ++(*p);
         return val;
     }
@@ -90,19 +90,27 @@ int get_N(const char *s, const char **p) {
     assert(p != NULL);
 
     int val = 0;
+    bool parsed = false;
 
     while ('0' <= **p && **p <= '9') {
         val = val * 10 + **p - '0'; // TODO: to func
         ++(*p);
+        parsed = true;
     }
+
+    if (!parsed) syntax_error(s, p, "No number");
 
     return val;
 }
 
 
-void syntax_error(const char *s, const char **p) {
+void syntax_error(const char *s, const char **p, const char *message) {
     assert(s != NULL);
     assert(p != NULL);
 
-    fprintf(stderr, "Syntax error in expression [%s]:\n\'%c\' at %ld position\n", s, **p, *p - s);
+    fprintf(stderr, "Syntax error in expression [%s]:\n\'%c\' at %ld position", s, **p, *p - s);
+    if (message != NULL) fprintf(stderr, ": %s", message);
+    fprintf(stderr, "\n");
+
+    exit(1);
 }
